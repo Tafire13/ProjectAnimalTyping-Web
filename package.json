@@ -1,0 +1,31 @@
+{
+  "name": "animal-typing-web",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "cross-env NODE_ENV=development node --import tsx server.mjs",
+    "build": "next build",
+    "start": "cross-env NODE_ENV=production node --import tsx server.mjs",
+    "smoke": "node scripts/ws-smoke.mjs"
+  },
+  "dependencies": {
+    "@neondatabase/serverless": "^1.2.1",
+    "@upstash/redis": "^1.41.1",
+    "@vercel/functions": "^3.11.3",
+    "ioredis": "^5.6.1",
+    "next": "16.4.6",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "ws": "8.23.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@types/ws": "^8.18.0",
+    "cross-env": "10.1.0",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.0"
+  }
+}
