@@ -226,7 +226,7 @@ export function MainMenu({
           </div>
 
           <label className="field-label" htmlFor="player-name">
-            ชื่อเล่นของคุณ
+            {authUser ? "ชื่อที่แสดงในบัญชี" : "ชื่อเล่นของคุณ"}
           </label>
           <input
             id="player-name"
@@ -262,15 +262,13 @@ export function MainMenu({
             <div className="account-status">
               <span>🔐 ล็อกอินเป็น <strong>{authUser.displayName}</strong></span>
               <div className="account-actions">
-                {name.trim() && name.trim() !== authUser.displayName && (
-                  <SfxButton
-                    className="account-rename"
-                    disabled={!online}
-                    onClick={() => onRenameAccount(name.trim())}
-                  >
-                    บันทึกชื่อบัญชี
-                  </SfxButton>
-                )}
+                <SfxButton
+                  className="account-rename"
+                  disabled={!online || !name.trim() || name.trim() === authUser.displayName}
+                  onClick={() => onRenameAccount(name.trim())}
+                >
+                  บันทึกชื่อบัญชี
+                </SfxButton>
                 <SfxButton className="account-logout" onClick={onLogout}>ออกจากระบบ</SfxButton>
               </div>
             </div>

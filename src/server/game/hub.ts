@@ -376,14 +376,18 @@ export class GameHub {
         return state;
       });
 
-      const roomCode = this.sockets.get(ws)?.roomCode;
+      const roomMeta = this.sockets.get(ws);
+      const roomCode = roomMeta?.roomCode;
       if (roomCode) {
-        await this.store.mutateRoom(roomCode, (room) => {
-          const player = room.players.find((entry) => entry.rankedAccountId === accountId);
+        const roomResult = await this.store.mutateRoom(roomCode, (room) => {
+          const player = room.players.find((entry) =>
+            entry.id === roomMeta?.playerId && entry.connectionId === roomMeta?.connectionId,
+          );
           if (!player || player.name === newName) return { value: false, skipSave: true };
           player.name = newName;
           return { value: true };
         });
+        if (roomResult.ok && roomResult.room) this.applyRoom(roomResult.room);
       }
 
       const user = publicAuthUser(accountAfterRename);

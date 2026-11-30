@@ -66,6 +66,8 @@ export default function GameApp() {
           room={game.room}
           selfId={game.selfId}
           isHost={game.isHost}
+          authUser={game.authUser}
+          onRenameAccount={game.renameAccount}
           onUpdateProfile={game.updateProfile}
           onSetDuration={game.setDuration}
           onStart={game.startGame}

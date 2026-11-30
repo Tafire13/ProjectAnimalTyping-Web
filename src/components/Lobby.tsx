@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import {
   DURATIONS,
   durationLabel,
+  type AuthUser,
   type Profile,
   type RoomState,
 } from "@/lib/protocol";
@@ -16,6 +17,8 @@ export function Lobby({
   room,
   selfId,
   isHost,
+  authUser,
+  onRenameAccount,
   onUpdateProfile,
   onSetDuration,
   onStart,
@@ -24,6 +27,8 @@ export function Lobby({
   room: RoomState;
   selfId: string | null;
   isHost: boolean;
+  authUser: AuthUser | null;
+  onRenameAccount: (displayName: string) => void;
   onUpdateProfile: (profile: Profile) => void;
   onSetDuration: (duration: number) => void;
   onStart: () => void;
@@ -40,6 +45,10 @@ export function Lobby({
   useEffect(() => {
     setName(self?.name ?? "");
   }, [self?.name]);
+
+  useEffect(() => {
+    if (authUser?.displayName) setName(authUser.displayName);
+  }, [authUser?.displayName]);
 
   useEffect(() => {
     if (room.phase === "lobby") setStartRequested(false);
@@ -62,12 +71,13 @@ export function Lobby({
     const nextName = name.trim() || self.name;
     setName(nextName);
     if (nextName !== self.name) {
-      onUpdateProfile({ name: nextName, avatar: self.avatar });
+      if (authUser) onRenameAccount(nextName);
+      else onUpdateProfile({ name: nextName, avatar: self.avatar });
     }
   };
 
   const handleAvatarChange = (avatar: string) => {
-    const nextName = name.trim() || self.name;
+    const nextName = authUser?.displayName || name.trim() || self.name;
     onUpdateProfile({ name: nextName, avatar });
   };
 
@@ -192,7 +202,7 @@ export function Lobby({
             <div className="profile-editor-grid">
               <div className="profile-name-field">
                 <label className="field-label" htmlFor="lobby-name">
-                  ชื่อเล่น
+                  {authUser ? "ชื่อที่แสดงในบัญชี" : "ชื่อเล่น"}
                 </label>
                 <input
                   id="lobby-name"
