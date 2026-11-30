@@ -18,7 +18,6 @@ export function Lobby({
   selfId,
   isHost,
   authUser,
-  onRenameAccount,
   onUpdateProfile,
   onSetDuration,
   onStart,
@@ -28,7 +27,6 @@ export function Lobby({
   selfId: string | null;
   isHost: boolean;
   authUser: AuthUser | null;
-  onRenameAccount: (displayName: string) => void;
   onUpdateProfile: (profile: Profile) => void;
   onSetDuration: (duration: number) => void;
   onStart: () => void;
@@ -68,11 +66,14 @@ export function Lobby({
   });
 
   const saveName = () => {
+    if (authUser) {
+      setName(authUser.displayName);
+      return;
+    }
     const nextName = name.trim() || self.name;
     setName(nextName);
     if (nextName !== self.name) {
-      if (authUser) onRenameAccount(nextName);
-      else onUpdateProfile({ name: nextName, avatar: self.avatar });
+      onUpdateProfile({ name: nextName, avatar: self.avatar });
     }
   };
 
@@ -202,7 +203,7 @@ export function Lobby({
             <div className="profile-editor-grid">
               <div className="profile-name-field">
                 <label className="field-label" htmlFor="lobby-name">
-                  {authUser ? "ชื่อที่แสดงในบัญชี" : "ชื่อเล่น"}
+                  {authUser ? "ชื่อบัญชี (ล็อกไว้)" : "ชื่อเล่น"}
                 </label>
                 <input
                   id="lobby-name"
@@ -216,7 +217,7 @@ export function Lobby({
                     }
                   }}
                   maxLength={16}
-                  disabled={editingDisabled}
+                  disabled={editingDisabled || Boolean(authUser)}
                   autoComplete="off"
                   spellCheck={false}
                 />

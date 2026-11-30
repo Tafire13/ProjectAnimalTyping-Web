@@ -36,7 +36,6 @@ export function MainMenu({
   onRegister,
   onLogin,
   onLogout,
-  onRenameAccount,
 }: {
   connection: ConnectionState;
   onCreate: (profile: Profile) => void;
@@ -58,7 +57,6 @@ export function MainMenu({
   onRegister: (displayName: string, password: string) => void;
   onLogin: (displayName: string, password: string) => void;
   onLogout: () => void;
-  onRenameAccount: (displayName: string) => void;
 }) {
   const [name, setName] = useState("");
   const [avatar, setAvatar] = useState<string>(AVATARS[0]);
@@ -226,13 +224,14 @@ export function MainMenu({
           </div>
 
           <label className="field-label" htmlFor="player-name">
-            {authUser ? "ชื่อที่แสดงในบัญชี" : "ชื่อเล่นของคุณ"}
+            {authUser ? "ชื่อบัญชี (ล็อกไว้)" : "ชื่อเล่นของคุณ"}
           </label>
           <input
             id="player-name"
             className="text-input"
             value={name}
             onChange={(event) => setName(event.target.value)}
+            disabled={Boolean(authUser)}
             placeholder="ผู้เล่นสุดน่ารัก"
             maxLength={16}
             autoComplete="off"
@@ -260,15 +259,8 @@ export function MainMenu({
 
           {authUser ? (
             <div className="account-status">
-              <span>🔐 ล็อกอินเป็น <strong>{authUser.displayName}</strong></span>
+              <span>🔐 ล็อกอินเป็น <strong>{authUser.displayName}</strong> • ล็อกชื่อบัญชีไว้</span>
               <div className="account-actions">
-                <SfxButton
-                  className="account-rename"
-                  disabled={!online || !name.trim() || name.trim() === authUser.displayName}
-                  onClick={() => onRenameAccount(name.trim())}
-                >
-                  บันทึกชื่อบัญชี
-                </SfxButton>
                 <SfxButton className="account-logout" onClick={onLogout}>ออกจากระบบ</SfxButton>
               </div>
             </div>

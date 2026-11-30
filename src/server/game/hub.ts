@@ -205,7 +205,7 @@ export class GameHub {
         await this.handleAuthLogin(ws, message);
         return;
       case "auth-rename":
-        await this.handleAuthRename(ws, message.displayName);
+        this.handleAuthRename(ws);
         return;
       case "auth-resume":
         await this.handleAuthResume(ws, message.token);
@@ -324,80 +324,13 @@ export class GameHub {
     }
   }
 
-  private async handleAuthRename(ws: WebSocket, displayNameValue: unknown): Promise<void> {
+  private handleAuthRename(ws: WebSocket): void {
     const accountId = this.sockets.get(ws)?.accountId;
-    const clean = cleanDisplayName(displayNameValue);
     if (!accountId) {
       this.send(ws, { type: "auth-error", message: "กรุณาเข้าสู่ระบบก่อนเปลี่ยนชื่อ" });
       return;
     }
-    if (!clean) {
-      this.send(ws, { type: "auth-error", message: "ชื่อที่แสดงต้องมี 2–16 ตัวอักษร" });
-      return;
-    }
-
-    let renamedAccount: AuthAccount | null = null;
-    let nameTaken = false;
-    try {
-      await this.store.mutateShared<AuthState>(AUTH_STATE_KEY, emptyAuthState(), (state) => {
-        renamedAccount = null;
-        nameTaken = false;
-        const account = state.accounts[accountId];
-        if (!account) return state;
-        if (account.normalizedName !== clean.normalizedName &&
-            Object.values(state.accounts).some((entry) => entry.id !== accountId && entry.normalizedName === clean.normalizedName)) {
-          nameTaken = true;
-          return state;
-        }
-        account.displayName = clean.displayName;
-        account.normalizedName = clean.normalizedName;
-        renamedAccount = account;
-        return state;
-      });
-      const accountAfterRename = renamedAccount as AuthAccount | null;
-      if (!accountAfterRename) {
-        this.send(ws, {
-          type: "auth-error",
-          message: nameTaken ? "ชื่อนี้มีคนใช้แล้ว กรุณาเลือกชื่ออื่น" : "เซสชันหมดอายุ กรุณาเข้าสู่ระบบใหม่",
-        });
-        return;
-      }
-
-      const newName = accountAfterRename.displayName;
-      await this.store.mutateShared<RankedState>(RANKED_STATE_KEY, emptyRankedState(), (state) => {
-        const profile = state.profiles[accountId];
-        if (profile) profile.name = newName;
-        for (const queue of Object.values(state.queues)) {
-          for (const entry of queue) if (entry.accountId === accountId) entry.name = newName;
-        }
-        for (const match of Object.values(state.matches)) {
-          for (const player of match.players) if (player.accountId === accountId) player.name = newName;
-        }
-        return state;
-      });
-
-      const roomMeta = this.sockets.get(ws);
-      const roomCode = roomMeta?.roomCode;
-      if (roomCode) {
-        const roomResult = await this.store.mutateRoom(roomCode, (room) => {
-          const player = room.players.find((entry) =>
-            entry.id === roomMeta?.playerId && entry.connectionId === roomMeta?.connectionId,
-          );
-          if (!player || player.name === newName) return { value: false, skipSave: true };
-          player.name = newName;
-          return { value: true };
-        });
-        if (roomResult.ok && roomResult.room) this.applyRoom(roomResult.room);
-      }
-
-      const user = publicAuthUser(accountAfterRename);
-      for (const [other, meta] of this.sockets) {
-        if (meta.accountId === accountId) this.send(other, { type: "auth-state", user });
-      }
-    } catch (error) {
-      console.error("[animal-typing] account rename failed", error);
-      this.send(ws, { type: "auth-error", message: "เปลี่ยนชื่อไม่สำเร็จ กรุณาลองอีกครั้ง" });
-    }
+    this.send(ws, { type: "auth-error", message: "บัญชีที่ล็อกอินเปลี่ยนชื่อไม่ได้" });
   }
 
   private async handleAuthLogout(ws: WebSocket): Promise<void> {
@@ -1080,7 +1013,7 @@ export class GameHub {
           };
         }
 
-        if (typeof message.name === "string") {
+        if (!meta.accountId && typeof message.name === "string") {
           player.name = cleanName(message.name, player.slot, player.name);
         }
         if (typeof message.avatar === "string") {

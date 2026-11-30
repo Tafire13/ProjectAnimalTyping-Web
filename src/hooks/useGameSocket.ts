@@ -433,14 +433,6 @@ export function useGameSocket() {
     send({ type: "auth-logout" });
   }, [send]);
 
-  const renameAccount = useCallback(
-    (displayName: string) => {
-      setAuthError(null);
-      send({ type: "auth-rename", displayName });
-    },
-    [send],
-  );
-
   const startRankedSearch = useCallback(
     (size: RankedSize, profile: Profile) =>
       send({
@@ -504,7 +496,6 @@ export function useGameSocket() {
     register,
     login,
     logout,
-    renameAccount,
     rankedStatus,
     rankedLeaderboard,
     startRankedSearch,
